@@ -1,3 +1,3 @@
 # Al Fatiha Charity
 
-Static website source.
+Reserved as a separate website repository. Site files and photos have not yet been uploaded, and no live site is published.
