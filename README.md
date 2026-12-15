@@ -1,2 +1,3 @@
-# al-fatiha-charity-site
-Al Fatiha Charity website
+# Al Fatiha Charity
+
+Static website source.
