@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://cyberspaci.github.io/al-fatiha-charity-site/sitemap.xml
