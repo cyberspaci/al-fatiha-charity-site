@@ -88,7 +88,7 @@ update();const selected=new URLSearchParams(location.search).get('cause');if(sel
  <section id="qwx-panel" role="dialog" aria-modal="false" aria-labelledby="qwx-title" hidden>
   <header class="qwx-head"><div class="qwx-headrow"><h2 id="qwx-title" class="qwx-title">The Holy Quran</h2><button class="qwx-close" type="button" aria-label="Close Quran">Close</button></div>
    <div class="qwx-pick"><label for="qwx-select">Surah</label><select id="qwx-select" aria-label="Choose a surah"></select></div>
-   <div class="qwx-options"><label class="qwx-toggle"><input id="qwx-english" type="checkbox"> Show English translation</label><span class="qwx-attrib">Audio: Mishary Alafasy</span></div>
+   <div class="qwx-options"><label class="qwx-toggle"><input id="qwx-english" type="checkbox" checked> Show English translation</label><span class="qwx-attrib">Audio: Mishary Alafasy</span></div>
    <audio id="qwx-audio" class="qwx-audio" controls preload="none" aria-label="Surah recitation audio"></audio>
   </header>
   <div id="qwx-content" class="qwx-content" tabindex="0" aria-live="polite"><p class="qwx-status">Choose a surah to load its text.</p></div>
@@ -110,11 +110,56 @@ update();const selected=new URLSearchParams(location.search).get('cause');if(sel
   const note=document.createElement('p');note.className='qwx-note';note.textContent='Arabic text: Uthmani Quran · English translation: Sahih International (optional). Text and audio via AlQuran Cloud / Islamic Network.';content.append(note);if(play)tryPlay();
  }
  launch.addEventListener('click',()=>{panel.hidden=false;launch.setAttribute('aria-expanded','true');if(!player.src||!player.src.endsWith('/'+chapter+'.mp3'))player.src=audioBase+chapter+'.mp3';load(chapter,false);tryPlay();select.focus()});
- closeBtn.addEventListener('click',()=>{player.pause();panel.hidden=true;launch.setAttribute('aria-expanded','false');launch.focus()});
+ closeBtn.addEventListener('click',()=>{panel.hidden=true;launch.setAttribute('aria-expanded','false');launch.focus()});
  select.addEventListener('change',()=>{chapter=Number(select.value);player.src=audioBase+chapter+'.mp3';tryPlay();load(chapter,false)});
  english.addEventListener('change',()=>load(chapter,false));
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){player.pause();panel.hidden=true;launch.setAttribute('aria-expanded','false');launch.focus()}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){panel.hidden=true;launch.setAttribute('aria-expanded','false');launch.focus()}});
  loadList();
+})();
+</script>
+
+<style>
+/* Consistent oval controls across both headers. */
+.site-header .primary-nav>a,.site-header .primary-nav>button,.header .header-actions>a,.header .header-actions>button{background:#d5a65d!important;color:#123d33!important;border:1px solid #d5a65d!important;border-radius:999px!important;font-weight:700!important;box-shadow:none!important;text-align:center}
+.site-header .primary-nav>a:hover,.site-header .primary-nav>button:hover,.header .header-actions>a:hover,.header .header-actions>button:hover{background:#ebc983!important;border-color:#ebc983!important;color:#123d33!important}
+.site-header .menu-toggle{background:#d5a65d!important;border-radius:999px!important}.site-header .menu-toggle span:not(.sr-only){background:#123d33!important}
+#qwx-launch{touch-action:none;user-select:none;cursor:grab}#qwx-launch:active{cursor:grabbing}
+</style>
+<script>
+(()=>{'use strict';
+const root=document.getElementById('qwx-root'),btn=document.getElementById('qwx-launch'),panel=document.getElementById('qwx-panel');if(!root||!btn||!panel)return;
+btn.title='Tap to open the Quran or drag to move. Use Shift plus arrow keys to move with a keyboard.';
+btn.setAttribute('aria-label','Open Quran reader. Drag to move; use Shift and arrow keys to move with a keyboard.');
+let state=null,moved=false,stored=null;
+try{stored=JSON.parse(localStorage.getItem('quranFloatPosition')||'null')}catch(e){}
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,Math.max(a,b)));
+function positionPanel(){if(panel.hidden)return;let b=btn.getBoundingClientRect(), w=Math.min(420,window.innerWidth-24),h=Math.min(680,window.innerHeight-90);let left=clamp(b.right-w,12,window.innerWidth-w-12);let top=b.top>=h+12?b.top-h-10:Math.min(b.bottom+10,window.innerHeight-h-12);panel.style.position='fixed';panel.style.width=w+'px';panel.style.height=h+'px';panel.style.left=left+'px';panel.style.right='auto';panel.style.top=Math.max(12,top)+'px';panel.style.bottom='auto'}
+function move(x,y,save){const w=btn.offsetWidth,h=btn.offsetHeight;x=clamp(x,8,innerWidth-w-8);y=clamp(y,8,innerHeight-h-8);root.style.left=x+'px';root.style.top=y+'px';root.style.right='auto';root.style.bottom='auto';if(save){try{localStorage.setItem('quranFloatPosition',JSON.stringify({x:x/innerWidth,y:y/innerHeight}))}catch(e){}}positionPanel()}
+if(stored&&Number.isFinite(stored.x)&&Number.isFinite(stored.y))requestAnimationFrame(()=>move(stored.x*innerWidth,stored.y*innerHeight,false));
+btn.addEventListener('pointerdown',e=>{if(e.button!==0)return;let b=btn.getBoundingClientRect();state={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:b.left,top:b.top};moved=false;btn.setPointerCapture(e.pointerId)});
+btn.addEventListener('pointermove',e=>{if(!state||e.pointerId!==state.id)return;let dx=e.clientX-state.startX,dy=e.clientY-state.startY;if(Math.hypot(dx,dy)>5)moved=true;if(moved){e.preventDefault();move(state.left+dx,state.top+dy,false)}});
+btn.addEventListener('pointerup',e=>{if(!state||state.id!==e.pointerId)return;if(moved){let r=btn.getBoundingClientRect();move(r.left,r.top,true)}state=null});
+btn.addEventListener('pointercancel',()=>{state=null});
+document.addEventListener('dragstart',e=>{if(state)e.preventDefault()},true);
+btn.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopImmediatePropagation();moved=false;return}requestAnimationFrame(positionPanel)},true);
+btn.addEventListener('keydown',e=>{if(!e.shiftKey||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();let r=btn.getBoundingClientRect(),dx=e.key==='ArrowLeft'?-20:e.key==='ArrowRight'?20:0,dy=e.key==='ArrowUp'?-20:e.key==='ArrowDown'?20:0;move(r.left+dx,r.top+dy,true)});
+window.addEventListener('resize',()=>{let r=btn.getBoundingClientRect();if(root.style.left)move(r.left,r.top,true);else positionPanel()});
+})();
+</script>
+
+<style>
+#qwx-mini{position:fixed;left:12px;bottom:78px;z-index:2147483001;display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:999px;background:#0d4937;color:white;box-shadow:0 5px 22px #0005;font:600 13px/1.2 system-ui,sans-serif;max-width:calc(100vw - 24px)}
+#qwx-mini[hidden]{display:none}#qwx-mini button{border:0;border-radius:999px;padding:8px 11px;font:inherit;cursor:pointer;background:#e6c27d;color:#123d33}#qwx-mini .qwx-mini-handle{background:transparent;color:white;padding:8px;cursor:grab;touch-action:none;user-select:none}#qwx-mini-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}#qwx-mini button:focus-visible{outline:3px solid white;outline-offset:2px}
+</style>
+<div id="qwx-mini" role="group" aria-label="Floating Quran audio player" hidden><button type="button" class="qwx-mini-handle" aria-label="Move player" title="Drag to move player">⋮⋮</button><span id="qwx-mini-name">Quran recitation</span><button type="button" class="qwx-mini-play" aria-label="Play recitation">Play</button><button type="button" class="qwx-mini-stop" aria-label="Stop and close player">×</button></div>
+<script>
+(()=>{'use strict';let mini=document.getElementById('qwx-mini'),panel=document.getElementById('qwx-panel'),audio=document.getElementById('qwx-audio'),select=document.getElementById('qwx-select'),launch=document.getElementById('qwx-launch');if(!mini||!panel||!audio)return;const play=mini.querySelector('.qwx-mini-play'),stop=mini.querySelector('.qwx-mini-stop'),handle=mini.querySelector('.qwx-mini-handle');let dismissed=false;
+function sync(){play.textContent=audio.paused?'Play':'Pause';play.setAttribute('aria-label',audio.paused?'Play recitation':'Pause recitation');let name=select.options[select.selectedIndex];document.getElementById('qwx-mini-name').textContent=name?name.textContent:'Quran recitation'}
+function visibility(){mini.hidden=!panel.hidden||!audio.getAttribute('src')||dismissed;sync()}
+play.addEventListener('click',()=>{if(audio.paused){audio.play().catch(sync)}else audio.pause();sync()});stop.addEventListener('click',()=>{audio.pause();dismissed=true;visibility()});
+launch.addEventListener('click',()=>{dismissed=false;setTimeout(visibility,0)});panel.querySelector('.qwx-close').addEventListener('click',()=>setTimeout(visibility,0));document.addEventListener('keydown',e=>{if(e.key==='Escape')setTimeout(visibility,0)});audio.addEventListener('play',()=>{dismissed=false;visibility()});audio.addEventListener('pause',sync);audio.addEventListener('ended',sync);select.addEventListener('change',()=>{dismissed=false;setTimeout(visibility,0)});
+let drag=null;const clamp=(v,a,b)=>Math.max(a,Math.min(v,Math.max(a,b)));function move(x,y){mini.style.left=clamp(x,8,innerWidth-mini.offsetWidth-8)+'px';mini.style.top=clamp(y,8,innerHeight-mini.offsetHeight-8)+'px';mini.style.right='auto';mini.style.bottom='auto'}
+handle.addEventListener('pointerdown',e=>{if(e.button!==0)return;let r=mini.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top};handle.setPointerCapture(e.pointerId)});handle.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;e.preventDefault();move(drag.left+e.clientX-drag.x,drag.top+e.clientY-drag.y)});handle.addEventListener('pointerup',()=>{drag=null});handle.addEventListener('pointercancel',()=>{drag=null});handle.addEventListener('keydown',e=>{if(!e.shiftKey||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();let r=mini.getBoundingClientRect();move(r.left+(e.key==='ArrowLeft'?-20:e.key==='ArrowRight'?20:0),r.top+(e.key==='ArrowUp'?-20:e.key==='ArrowDown'?20:0))});window.addEventListener('resize',()=>{if(!mini.hidden&&mini.style.top){let r=mini.getBoundingClientRect();move(r.left,r.top)}});visibility()
 })();
 </script>
 
