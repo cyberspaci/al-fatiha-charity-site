@@ -46,16 +46,16 @@ body{background:var(--ivory);letter-spacing:.005em}.container{width:min(1160px,c
 <script>
 (function(){'use strict';
 const causes=[
- {name:'Feeding orphans',detail:'Enter an amount per contribution.'},
- {name:'Quran distribution',detail:'Verified indicative amount: €10 per Quran in EUR only. Confirm with the charity; no conversion is made.'},
- {name:'Kurban',detail:'Enter an amount per contribution.'},
+ {name:'Feeding orphans',detail:'Amount shared: €2. Confirm what it covers with the charity.'},
+ {name:'Quran distribution',detail:'€10 per Quran. Confirm current details with the charity; no conversion is made.'},
+ {name:'Kurban',detail:'Amount shared: €95. Confirm what it covers with the charity.'},
  {name:'Food pack',detail:'Enter an amount per contribution; confirm pack details with the charity.'},
- {name:'Water well',detail:'Enter an amount per contribution.'},
- {name:'Water-well taps',detail:'Enter an amount per contribution.'},
+ {name:'Water well',detail:'Amount shared: €1,000. Confirm the scope with the charity.'},
+ {name:'Water-well taps',detail:'Amount shared: €350. Confirm the scope with the charity.'},
  {name:'Ramadan Iftar',detail:'Enter an amount per contribution.'},
  {name:'Zakat',detail:'Enter an amount per contribution.'},
  {name:'Sadaqah',detail:'Enter an amount per contribution.'},
- {name:'Mosque construction',detail:'Enter an amount per contribution.'}
+ {name:'Mosque construction',detail:'Amounts shared: €10,000 and €15,000. Ask the charity about their scope.'}
 ];
 const root=document.getElementById('funds'),summary=document.getElementById('summary'),error=document.getElementById('error'),name=document.getElementById('donor-name'),currency=document.getElementById('currency');
 const states=new Map();let lastCurrency=currency.value='EUR';
